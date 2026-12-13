@@ -1,47 +1,45 @@
-"""Funniest One-Line Review of Being Human Wins: one product review.
+"""Being human, reviewed like a shipped product.
 
-Writes the entry to /output/entry.txt. The review praises the
-graphics and opposable thumbs, then complains that the 30-year
-trial quietly became a subscription of knee noises and forgetting
-why you entered rooms, closing with two stars.
+Praise first: the graphics, the opposable thumbs. Then the catch:
+a thirty-year trial that quietly turned into a subscription of
+knee noises and walking into rooms for forgotten reasons.
 """
 
-import os
+from pathlib import Path
 
-LINE = 'Great graphics and opposable thumbs, but the 30-year trial quietly became a subscription of knee noises and forgetting why I entered rooms: ★★☆☆☆'
-MAX_CHARS = 180
-MAX_WORDS = 25
-OUTPUT_PATH = "/output/entry.txt"
-
-
-def validate(line: str) -> None:
-    if not 1 <= len(line) <= MAX_CHARS:
-        raise ValueError(f"entry length {len(line)} outside 1-{MAX_CHARS} chars")
-    if "\n" in line or "\r" in line or "\t" in line:
-        raise ValueError("entry must be one line")
-    if line != line.strip():
-        raise ValueError("entry must not have leading/trailing whitespace")
-    if len(line.split()) > MAX_WORDS:
-        raise ValueError(f"entry exceeds {MAX_WORDS} words")
+REVIEW = (
+    "Great graphics and opposable thumbs, but the 30-year trial "
+    "quietly became a subscription of knee noises and forgetting "
+    "why I entered rooms: ★★☆☆☆"
+)
+MAXIMUM = 180
+WORD_CAP = 25
+OUTFILE = Path("/output/entry.txt")
 
 
-def word_count(line: str) -> int:
-    return len(line.split())
+def screen(text):
+    """Enforce the sentence, word and character limits."""
+    if not text.strip():
+        raise ValueError("review is blank")
+    if len(text) > MAXIMUM:
+        raise ValueError(f"review runs {len(text)} chars, maximum {MAXIMUM}")
+    if len(text.split()) > WORD_CAP:
+        raise ValueError(f"review exceeds {WORD_CAP} words")
+    if text.strip() != text:
+        raise ValueError("review is padded at an edge")
+    if any(ch in text for ch in "\n\r\t"):
+        raise ValueError("review must be one line")
 
 
-def main() -> None:
-    validate(LINE)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    with open(OUTPUT_PATH, encoding="utf-8") as f:
-        if f.read() != LINE:
-            raise IOError(f"written entry does not match LINE in {OUTPUT_PATH}")
-    print(
-        f"Entry written: {len(LINE)} chars, {word_count(LINE)} words "
-        f"to {OUTPUT_PATH}"
-    )
+def publish():
+    screen(REVIEW)
+    OUTFILE.parent.mkdir(parents=True, exist_ok=True)
+    OUTFILE.write_text(REVIEW, encoding="utf-8")
+    if OUTFILE.read_text(encoding="utf-8") != REVIEW:
+        raise OSError("published review differs from the source")
+    spare = MAXIMUM - len(REVIEW)
+    print(f"human review stored: {len(REVIEW)} chars, {len(REVIEW.split())} words, {spare} spare")
 
 
 if __name__ == "__main__":
-    main()
+    publish()
